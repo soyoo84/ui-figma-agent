@@ -9,7 +9,33 @@
 - **디자인 라이브러리**: TO-BE 에셋 및 컴포넌트 라이브러리가 Figma 팀 라이브러리(Team Library)에서 활성화(ON) 상태여야 합니다.
 - **타겟 환경**: 추출할 AS-IS 화면을 브라우저에 렌더링할 수 있는 로컬 환경(`localhost`) 또는 개발/운영 서버 URL이 필요합니다.
 
-## 🚀 작업 절차 (Workflow)
+## 🗺️ 워크플로우 한눈에 보기 (Workflow Overview)
+
+```mermaid
+flowchart TD
+    A["AS-IS 웹 화면 준비<br>(Browser)"] --> B("html.to.design 확장 캡처")
+    B --> C["Figma로 가져오기<br>(.h2d Import)"]
+
+    subgraph "UI 변환 작업 (Figma)"
+        C --> D["색상 및 텍스트 매핑<br>(Selection Colors / Similayer)"]
+        D --> E["컴포넌트 스왑<br>(Paste to Replace)"]
+        E --> F["구조 정리 및 오토 레이아웃<br>(Shift + A)"]
+        F --> G["에셋 및 아이콘 정리<br>(Mask 해제 / Replace)"]
+    end
+
+    subgraph "UI 정의서 문서화 (Figma Native)"
+        G -.-> H["컴포넌트 Description 기재"]
+        G -.-> I["Dev Mode Annotation 작성"]
+        G -.-> J["EightShapes Specs 렌더링"]
+    end
+
+    H & I & J --> K((("TO-BE 화면 완성<br>및 Handoff")))
+    K --> L[("사내 위키 연동")]
+```
+
+---
+
+## � 작업 절차 (Workflow)
 
 ### 1. AS-IS 화면 추출 (Raw Data)
 AS-IS 환경(특히 로그인이나 로컬 개발 환경)을 가장 정확하게 캡처하기 위해 **Chrome 확장 프로그램** 방식을 권장합니다.
@@ -80,6 +106,25 @@ AS-IS 환경(특히 로그인이나 로컬 개발 환경)을 가장 정확하게
 
 ---
 
+## 🏷️ 컴포넌트 및 레이어 네이밍 규칙 (Naming Convention)
+
+Figma에서 에셋을 체계적으로 관리하고, 개발 코드와의 원활한 동기화(Handoff)를 위해 아래의 네이밍 규칙을 준수합니다.
+
+### 1. 슬래시(/)를 활용한 계층 구조화
+이름에 슬래시(`/`)를 포함하면 Figma의 Assets 패널과 컴포넌트 속성에서 자동으로 폴더 구조로 분류됩니다.
+- **기본 포맷**: `Category / Component / Variant / State`
+- **예시**: 
+  - `Button / Primary / Large / Default`
+  - `Icon / Navigation / Home`
+
+### 2. 명확한 레이어 네이밍
+자동으로 생성된 `Frame 1234` 같은 이름은 방치하지 않고 역할을 명확히 기재합니다. (예: `Header`, `Table-Row`, `Input-Group`)
+
+### 3. 영문 사용 및 케이스(Case) 통일
+추후 디자인 토큰(Design Token) 및 코드 자동화 파이프라인 연동을 고려하여, 가급적 **영문**을 사용하고 `PascalCase` 또는 `kebab-case`로 팀 컨벤션을 통일합니다.
+
+---
+
 ## 📝 UI 정의서(화면 설계서) 작성 워크플로우 (Figma 기능 중심)
 
 AS-IS 화면을 TO-BE 표준으로 변환한 후, Figma의 내장 기능 및 생태계를 최대한 활용하여 UI 정의서(화면 설계서)를 작성하고 반자동화하는 절차입니다. 외부 문서 도구(Word, PPT 등) 의존도를 낮추고 Figma를 Single Source of Truth로 활용합니다.
@@ -91,11 +136,16 @@ AS-IS 화면을 TO-BE 표준으로 변환한 후, Figma의 내장 기능 및 생
 ### 2. Dev Mode Annotation (주석 기능) 활용
 - **방법**: Figma Dev Mode에 내장된 **Annotation(주석)** 도구를 사용하여, 디자인 화면 위에 인터랙션 규칙, 예외 처리, 비즈니스 로직 등을 직접 마크업합니다.
 - **효과**: 화면 디자인과 정책 텍스트가 한곳에 결합되어 정책 변경 시 문서와 디자인의 싱크가 어긋나는 문제를 방지합니다.
+- **🎨 Annotation 색상 컨벤션 (권장)**:
+  - 🔵 **Blue (인터랙션)**: 화면 이동, 클릭 액션, 모달/팝업 등 UI 동작
+  - 🔴 **Red (예외/오류)**: 유효성 검사 규칙, 에러 메시지 노출, 비활성화(Disabled) 조건
+  - 🟡 **Yellow (비즈니스 로직)**: 데이터 노출/정렬 기준, 일반 정책 및 기획 의도
+  - 🟢 **Green (API/데이터)**: 연동 API 정보, 성공 상태 처리, 데이터 포맷 (개발 참고용)
 
 ### 3. 명세 자동화 플러그인 (EightShapes Specs 등) 적용
 - **방법**: 문서화할 프레임이나 컴포넌트를 선택한 후, 단축키 `Shift + I`를 통해 `EightShapes Specs` 또는 `Measure` 플러그인을 검색 및 실행하여 Spec Sheet를 캔버스 빈 공간에 자동으로 렌더링합니다.
 - **효과**: 간격(Spacing), 폰트 스타일, 컴포넌트 해부도, 변수(Variables) 정보 등을 수작업 없이 시각적 문서 형태로 빠르게 뽑아낼 수 있습니다.
 
-### 4. 사내 위키(Confluence/Jira) 위젯 연동
-- **방법**: Figma 캔버스에 **Confluence, Jira, Notion 등의 Widget**을 띄우거나 플러그인을 설치하여, 복잡한 비즈니스 정책 문서/티켓을 디자인 프레임 바로 옆에 연동(Link)합니다.
+### 4. 사내 위키 및 협업 툴(Notion 등) 연동
+- **방법**: Figma 캔버스에 **Notion, Confluence 등의 문서 도구 Widget**을 띄우거나 플러그인을 설치하여, 복잡한 비즈니스 정책 문서를 디자인 프레임 바로 옆에 연동(Link)합니다.
 - **효과**: UI 적인 정의는 Figma Native 기능에 맡기고, 복잡한 정책은 사내 위키와 양방향 동기화하여 기획자와 개발자의 컨텍스트 스위칭을 줄입니다.
